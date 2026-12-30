@@ -2,14 +2,18 @@
 
 ■ 中身
   index.html ........ テオとルーシーから北川先生へのあいさつ（19場面、声つき、自動で進む）
-  img/ .............. テオ（boy）・ルーシー（girl）の絵
+  face_ ......... テオ（boy）・ルーシー（girl）の顔24枚（4つの表情 × 口を閉じる closed／開ける open／まばたき blink）
   audio/ ............ 声 v01.mp3〜v19.mp3（テオ＝Kai、ルーシー＝Chloe）
   words/ ............ 見本のページ「教科書 p.91 新出語句リピート」（6語、声はページの中に入っている）。
                       ほかのページへのリンクはなし。1年4組の臨時ポータルにもつながらない。
 
 ■ GitHub
   ・上村先生の GitHub（Uemura17chu）に新しいリポジトリ「lesson-guide-sample」を作り、このフォルダの中身をそのまま入れて GitHub Pages で公開。
-  ・公開アドレス（予定）：https://uemura17chu.github.io/lesson-guide-sample/
+  ・公開アドレス：https://uemura17chu.github.io/lesson-guide-sample/
   ・すべてのページに検索よけ（noindex）が入っています。
   ・教科書の本文・絵は入れていません（p.91 の新出語句6つだけ）。
   ・公開は上村先生のOKが出てから。
+
+Chat検品：体・髪・胸元固定を維持するため、元のlossless 800×800の24枚に戻し、拡大縮小・揺れ・ポップのCSSを外しました。音量波形とAudio使い回しは14:33版のままです。
+
+公開用：顔素材はリポジトリ直下の face_boy_*・face_girl_* とし、一括登録できる構成です。音声・wordsは従来のものを保持。

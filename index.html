@@ -22,13 +22,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 header{background:var(--blue);color:#fff;border-radius:20px;padding:14px 16px;text-align:center}
 header h1{margin:0;font-size:1.4rem;line-height:1.3}
 .stage{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;margin:18px 0 10px;min-height:340px}
-.who{text-align:center;transition:opacity .3s,transform .3s;opacity:.45;transform:scale(.94)}
-.who.on{opacity:1;transform:none}
-.who img{width:100%;max-width:230px;height:auto;display:block;margin:0 auto;transform-origin:50% 100%}
-.who.talk img{animation:talk .42s ease-in-out infinite alternate}
-@keyframes talk{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-7px) rotate(1deg) scale(1.015)}}
-.who.pop img{animation:pop .5s ease-out}
-@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.who{text-align:center;transition:opacity .3s;opacity:.6}
+.who.on{opacity:1}
+.face{position:relative;display:block;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;transform-origin:50% 100%}
+.face img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.face img.show{visibility:visible}
 .who b{display:block;font-size:1rem;color:var(--sub)}
 .bub{background:#fff;border:3px solid #ffb400;border-radius:20px;padding:16px 18px;font-size:1.25rem;min-height:120px;position:relative}
 .bub b{display:block;font-size:.9rem;color:var(--sub);margin-bottom:2px}
@@ -40,8 +38,8 @@ header h1{margin:0;font-size:1.4rem;line-height:1.3}
 </style>
 <header><h1>北川先生へ　テオとルーシーから</h1></header>
 <div class="stage">
-  <div class="who" id="w_boy"><img id="i_boy" src="img/boy_wave.webp" alt="テオ"><b>テオ</b></div>
-  <div class="who" id="w_girl"><img id="i_girl" src="img/girl_wave.webp" alt="ルーシー"><b>ルーシー</b></div>
+  <div class="who" id="w_boy"><span class="face" id="f_boy" role="img" aria-label="テオ"></span><b>テオ</b></div>
+  <div class="who" id="w_girl"><span class="face" id="f_girl" role="img" aria-label="ルーシー"></span><b>ルーシー</b></div>
 </div>
 <div class="bub" id="bub" aria-live="polite"></div>
 <div class="row"><button id="play">▶ 再生する</button></div>
@@ -72,16 +70,46 @@ const LINES = [
   ["girl","cheer","もちろん、北川先生のオリジナルにすることも、上村先生のオリジナルにすることもできます。そこは臨機応変に進められますよ。"],
   ["both","cheer","Let's make great lessons together!\nよろしくお願いします！"]
 ];
+// 口パク：声の大きさから作った「口を開ける＝1／閉じる＝0」の並び（0.08秒ごと）
+const MOUTH = ["001100101100100110000001010110100", "001101101011000000110011011001100", "011011001011010101000000001101010110110110", "0110110001010110001101101101100011011011010000", "00101101101000000101100011011011011011010110011011011001101000", "01011011000011011000110110110010011000000110100101100011001101101011000000000110110000001101101100110001100001101011001100000001101001010110011011010000000110011001101000110110110100000110101010100110010110001100100", "0011011011011000000011001011001101100001101100010110011011000001011001000110110010110011000000000001101101000110110110110100000100001101101011000", "001101011010000000110011011000110010110110101101101100110010000", "011010110110101100110000001101101100110011001100110000001011011010100010011010101101001100", "0011011010101011011000000110110001100101100000110100001100000101101100", "01101101101101101101100011011011011001101101100000000000110000000110011000110101101101101101100", "0110011000001101101101100011001101101001101000000011001101101100000110100100000101101100110010110000110000011011010110110110000001101100101101100011000011000", "00110110101101101011011001101101101101011010000000000010110110110110", "01101101100000011010100100110101101011011001100110000110110000", "011011011011010011011011011000000110110110110110110110010000000000011011001101011011000000110110110110110000000011011010110101011", "0010110110110110110001101010000000000110110011000110001101100110010000011011011011000", "001100110100000110110110101001100110110001100101100110110000100", "0010110000000110101001101101101101011010000110110101101101101101101100011000000000011011011011001101100011000", "01101100110011010010100000000110011011011000"];
+const FACE = {wave:"smile", point:"talk", think:"think", cheer:"happy"};
+const mood = {boy:"smile", girl:"smile"}, blinkUntil = {boy:0, girl:0}, nextBlink = {boy:1800, girl:2900};
+const pics = {};
+["boy","girl"].forEach(g => ["smile","talk","think","happy"].forEach(m => ["closed","open","blink"].forEach(k => {
+  const im = new Image(); im.alt = ""; im.src = "face_" + g + "_" + m + "_" + k + ".webp";
+  pics[g + "_" + m + "_" + k] = im; document.getElementById("f_" + g).appendChild(im);
+})));
+const shown = {boy:"", girl:""};
+function setFace(g, k) {
+  const key = g + "_" + mood[g] + "_" + k;
+  if (shown[g] === key || !pics[key].complete) return;
+  if (shown[g]) pics[shown[g]].classList.remove("show");
+  pics[key].classList.add("show"); shown[g] = key;
+}
+function speaker() {   // 最後の声は、テオの英語 → 間 → ルーシーの日本語
+  const who = LINES[i][0], t = cur ? cur.currentTime : 0;
+  return who !== "both" ? who : t < 1.9 ? "boy" : t >= 2.3 ? "girl" : "";
+}
+function faces(now) {
+  const who = speaker(), speaking = state === "playing" && cur && !cur.paused && !cur.ended;
+  ["boy","girl"].forEach(g => {
+    if (now >= nextBlink[g]) { blinkUntil[g] = now + 130; nextBlink[g] = now + 2400 + Math.random() * 2600; }
+    const open = speaking && who === g && MOUTH[i][Math.floor(cur.currentTime / 0.08)] === "1";
+    setFace(g, open ? "open" : now < blinkUntil[g] ? "blink" : "closed");
+  });
+  requestAnimationFrame(faces);
+}
 const NAME = {boy:"テオ", girl:"ルーシー", both:"テオとルーシー"};
 const $ = id => document.getElementById(id);
 // 動画のように自動で進む：声が終わったら少し間をあけて次へ（声が出ないときは文の長さで待つ）
+const player = new Audio(); player.preload = "auto";   // iPadで次の声も鳴るよう、1つを使い回す
 let i = 0, cur = null, timer = null, state = "ready";   // ready / playing / paused / done
 function show() {
   const [who, pose, text] = LINES[i];
   ["boy","girl"].forEach(g => {
     const on = who === g || who === "both";
     $("w_" + g).classList.toggle("on", on);
-    if (on) $("i_" + g).src = "img/" + g + "_" + pose + ".webp";
+    if (on) mood[g] = FACE[pose];
   });
   $("bub").innerHTML = "<b></b><span></span>";
   $("bub").querySelector("b").textContent = NAME[who];
@@ -96,14 +124,13 @@ function nextLine() {
 }
 function step() {
   show();
-  try { if (cur) { cur.onended = null; cur.pause(); } } catch (e) {}
-  const a = new Audio("audio/v" + String(i + 1).padStart(2, "0") + ".mp3"); cur = a;
+  const a = player; cur = a;
+  a.onended = a.onerror = null;
+  let fell = false;
+  a.src = "audio/v" + String(i + 1).padStart(2, "0") + ".mp3";
   const who = LINES[i][0], els = ["boy","girl"].filter(g => who === g || who === "both").map(g => $("w_" + g));
-  els.forEach(e => { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); });
-  a.onplay = () => els.forEach(e => e.classList.add("talk"));
-  a.onpause = () => els.forEach(e => e.classList.remove("talk"));
-  const fallback = () => { timer = setTimeout(nextLine, 1200 + LINES[i][2].length * 120); };
-  a.onended = () => { els.forEach(e => e.classList.remove("talk")); timer = setTimeout(nextLine, 700); };
+  const fallback = () => { if (fell || state !== "playing") return; fell = true; timer = setTimeout(nextLine, 1200 + LINES[i][2].length * 120); };
+  a.onended = () => { timer = setTimeout(nextLine, 700); };
   a.onerror = fallback;
   const p = a.play(); if (p && p.catch) p.catch(fallback);
 }
@@ -121,6 +148,7 @@ $("play").onclick = () => {
   state = "playing"; $("play").textContent = "⏸ 一時停止"; step();
 };
 show();
+requestAnimationFrame(faces);
 }
 </script>
 </body>
