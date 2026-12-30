@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>北川先生へ テオとルーシーから</title>
+<meta name="claude:search" content="授業ポータルの案内役の男の子と女の子が、先生にあいさつして、授業アプリをいっしょに作らないかと話しかける短いページ。吹き出しが順番に出て、タップで進む。">
+<style>
+:root{color-scheme:light;--bg:#eaf6ff;--ink:#1f2a44;--sub:#5b6b8a;--blue:#1f6feb;--yel:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 "Hiragino Sans","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:8px 18px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{background:var(--blue);color:#fff;border-radius:20px;padding:14px 16px;text-align:center}
+header h1{margin:0;font-size:1.4rem;line-height:1.3}
+.stage{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;margin:18px 0 10px;min-height:340px}
+.who{text-align:center;transition:opacity .3s,transform .3s;opacity:.45;transform:scale(.94)}
+.who.on{opacity:1;transform:none}
+.who img{width:100%;max-width:230px;height:auto;display:block;margin:0 auto;transform-origin:50% 100%}
+.who.talk img{animation:talk .42s ease-in-out infinite alternate}
+@keyframes talk{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-7px) rotate(1deg) scale(1.015)}}
+.who.pop img{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.who b{display:block;font-size:1rem;color:var(--sub)}
+.bub{background:#fff;border:3px solid #ffb400;border-radius:20px;padding:16px 18px;font-size:1.25rem;min-height:120px;position:relative}
+.bub b{display:block;font-size:.9rem;color:var(--sub);margin-bottom:2px}
+.bub span{white-space:pre-line}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1}
+#play{background:var(--yel);color:var(--ink);font-weight:bold;font-size:1.2rem}
+.dots{text-align:center;color:var(--sub);font-size:.9rem;margin-top:8px}
+</style>
+<header><h1>北川先生へ　テオとルーシーから</h1></header>
+<div class="stage">
+  <div class="who" id="w_boy"><img id="i_boy" src="img/boy_wave.webp" alt="テオ"><b>テオ</b></div>
+  <div class="who" id="w_girl"><img id="i_girl" src="img/girl_wave.webp" alt="ルーシー"><b>ルーシー</b></div>
+</div>
+<div class="bub" id="bub" aria-live="polite"></div>
+<div class="row"><button id="play">▶ 再生する</button></div>
+<div class="dots" id="dots"></div>
+<p style="text-align:center;margin:14px 0 0"><a id="sample" href="words/" style="display:inline-block;background:#fff;border:2px solid var(--blue);color:var(--blue);font-weight:bold;border-radius:14px;padding:12px 18px;text-decoration:none">見本のページを開く（単語リピート） ▶</a></p>
+</main>
+<script>
+{
+// せりふ（声：テオ＝音読さん Kai、ルーシー＝Chloe。audio/v01.mp3〜v19.mp3）
+const LINES = [
+  ["boy","wave","北川先生、こんにちは！ ぼくはテオです。"],
+  ["girl","wave","わたしはルーシーです。よろしくお願いします！"],
+  ["boy","wave","Nice to meet you, Kitagawa-sensei! We can speak English, too.\n（はじめまして、北川先生！ ぼくたちは英語も話せます。）"],
+  ["girl","point","In class, we can help students in English and in Japanese.\n（授業では、英語でも日本語でも、生徒を手伝えます。）"],
+  ["boy","point","ぼくたちは、授業で生徒のみんなを案内する役になろうと思っています。"],
+  ["girl","point","たとえば、授業の最初に単語チェック、授業の途中で今日の文法のおさらい、最後に今日学んだことを自分で確認するなど。まだ形は決まっていませんが、一人ひとりの生徒が迷わないように、タブレットの中で案内することができるんです。"],
+  ["boy","point","授業の終わりに、後ろの席から順番にQRで記録を集めれば、一人ひとりの毎回のがんばりが見えます。慣れたら、QRの読み取りは、たぶん10秒でできちゃいます。"],
+  ["girl","think","北川先生、このアプリを、わたしたちといっしょに組み立ててみませんか？"],
+  ["boy","point","もし先生が望まれたら、先生がお持ちのパワーポイントも、アプリの形に作り変えるお手伝いができます。"],
+  ["girl","point","先生がやりたいことや、先生の得意なことを、わたしたちが整理して形にします。"],
+  ["boy","think","実は上村先生も、まだどんな授業にしようか悩んでいます。でも、2年生につながるスタイルにしたいと思っています。"],
+  ["girl","point","それから上村先生がいちばん考えているのは、毎回の授業での子どもたちの「学びに向かう力」や「学びに向かう態度」を、評価に生かせたらということです。"],
+  ["boy","cheer","教科書91ページの単語練習の見本ができています。ぜひ見てみてください！"],
+  ["girl","point","まずは、北川先生がどんな授業の流れにしたいかを、知りたいです。"],
+  ["boy","point","上村先生がGoogleドライブに、先生専用のフォルダを作りました。先生のパワーポイントや授業の流れのメモを、そこに入れていただけませんか？"],
+  ["girl","point","完成したファイルでなくても大丈夫です。AIのわたしたちが上手に整理して、ポイントを読み取ります。"],
+  ["boy","point","そのあとで、上村先生と北川先生がいっしょに確認し合うこともできます。"],
+  ["girl","cheer","もちろん、北川先生のオリジナルにすることも、上村先生のオリジナルにすることもできます。そこは臨機応変に進められますよ。"],
+  ["both","cheer","Let's make great lessons together!\nよろしくお願いします！"]
+];
+const NAME = {boy:"テオ", girl:"ルーシー", both:"テオとルーシー"};
+const $ = id => document.getElementById(id);
+// 動画のように自動で進む：声が終わったら少し間をあけて次へ（声が出ないときは文の長さで待つ）
+let i = 0, cur = null, timer = null, state = "ready";   // ready / playing / paused / done
+function show() {
+  const [who, pose, text] = LINES[i];
+  ["boy","girl"].forEach(g => {
+    const on = who === g || who === "both";
+    $("w_" + g).classList.toggle("on", on);
+    if (on) $("i_" + g).src = "img/" + g + "_" + pose + ".webp";
+  });
+  $("bub").innerHTML = "<b></b><span></span>";
+  $("bub").querySelector("b").textContent = NAME[who];
+  $("bub").querySelector("span").textContent = text;
+  $("dots").textContent = (i + 1) + " / " + LINES.length;
+}
+function nextLine() {
+  clearTimeout(timer);
+  if (state !== "playing") return;
+  if (i >= LINES.length - 1) { state = "done"; $("play").textContent = "↺ もう一度はじめから"; return; }
+  i++; step();
+}
+function step() {
+  show();
+  try { if (cur) { cur.onended = null; cur.pause(); } } catch (e) {}
+  const a = new Audio("audio/v" + String(i + 1).padStart(2, "0") + ".mp3"); cur = a;
+  const who = LINES[i][0], els = ["boy","girl"].filter(g => who === g || who === "both").map(g => $("w_" + g));
+  els.forEach(e => { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); });
+  a.onplay = () => els.forEach(e => e.classList.add("talk"));
+  a.onpause = () => els.forEach(e => e.classList.remove("talk"));
+  const fallback = () => { timer = setTimeout(nextLine, 1200 + LINES[i][2].length * 120); };
+  a.onended = () => { els.forEach(e => e.classList.remove("talk")); timer = setTimeout(nextLine, 700); };
+  a.onerror = fallback;
+  const p = a.play(); if (p && p.catch) p.catch(fallback);
+}
+$("play").onclick = () => {
+  if (state === "playing") {            // 一時停止
+    state = "paused"; clearTimeout(timer); try { cur && cur.pause(); } catch (e) {}
+    $("play").textContent = "▶ つづきから"; return;
+  }
+  if (state === "paused") {             // つづき
+    state = "playing"; $("play").textContent = "⏸ 一時停止";
+    if (cur && !cur.ended) { const p = cur.play(); if (p && p.catch) p.catch(() => nextLine()); } else nextLine();
+    return;
+  }
+  if (state === "done") i = 0;          // はじめから
+  state = "playing"; $("play").textContent = "⏸ 一時停止"; step();
+};
+show();
+}
+</script>
+</body>
+</html>
